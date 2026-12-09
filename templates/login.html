@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+
+<div class="form-box">
+
+    <h1>Welcome Back!</h1>
+    <p>Login to Food Express.</p>
+
+    <form method="POST">
+
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <label>Email</label>
+        <input type="email" name="email"
+               placeholder="Enter email" required>
+
+        <label>Password</label>
+        <input type="password" name="password"
+               placeholder="Enter password" required>
+
+        <button type="submit">Login</button>
+
+    </form>
+
+    <p>Don't have an account?
+        <a href="/register">Register here</a>
+    </p>
+
+</div>
+
+{% endblock %}

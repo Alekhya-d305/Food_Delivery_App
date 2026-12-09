@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Food Express{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h2><a href="/">🍔 Food Express</a></h2>
+
+    <nav>
+        {% if session.get('user_id') %}
+
+            <a href="/dashboard">Home</a>
+            <a href="/cart">Cart</a>
+            <a href="/orders">My Orders</a>
+
+            {% if session.get('role') == 'admin' %}
+                <a href="/admin">Admin</a>
+            {% endif %}
+
+            <form method="POST" action="/logout" class="inline">
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+                <button type="submit">Logout</button>
+            </form>
+
+        {% else %}
+
+            <a href="/login">Login</a>
+            <a href="/register">Register</a>
+
+        {% endif %}
+    </nav>
+</header>
+
+<main class="container">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+</main>
+
+<footer>
+    <p>© 2026 Food Express. All Rights Reserved.</p>
+</footer>
+
+</body>
+</html>

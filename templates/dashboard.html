@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Food Dashboard{% endblock %}
+
+{% block content %}
+
+<section class="welcome">
+
+    <h1>Welcome, {{ session.get('username') }}!</h1>
+
+    <h2>Delicious Food Delivered To Your Door</h2>
+
+    <p>Choose your favourite food.</p>
+
+    <form method="GET" class="search">
+        <input type="text" name="q"
+               value="{{ search }}"
+               placeholder="Search food or restaurant">
+
+        <button type="submit">Search</button>
+    </form>
+
+</section>
+
+<h2>Available Restaurants</h2>
+
+<div class="food-container">
+
+    {% for restaurant in restaurants %}
+
+    <div class="food-card">
+
+        {% if restaurant.image_url %}
+        <img src="{{ restaurant.image_url }}"
+             alt="{{ restaurant.name }}">
+        {% endif %}
+
+        <h3>{{ restaurant.name }}</h3>
+
+        <p>{{ restaurant.description }}</p>
+
+    </div>
+
+    {% else %}
+
+    <p>No restaurants found.</p>
+
+    {% endfor %}
+
+</div>
+
+<h2>Available Food Items</h2>
+
+<div class="food-container">
+
+    {% for food in foods %}
+
+    <div class="food-card">
+
+        <img src="{{ food.image_url }}"
+             alt="{{ food.name }}">
+
+        <h3>{{ food.name }}</h3>
+
+        <p>{{ food.description }}</p>
+
+        <p>Restaurant: {{ food.restaurant_name }}</p>
+
+        <h3>₹{{ "%.2f"|format(food.price) }}</h3>
+
+        <form method="POST"
+              action="/cart/add/{{ food.id }}">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <label>Quantity</label>
+
+            <input type="number" name="quantity"
+                   value="1" min="1" max="20">
+
+            <button type="submit">Add to Cart</button>
+
+        </form>
+
+    </div>
+
+    {% else %}
+
+    <p>No food items found.</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

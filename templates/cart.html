@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart{% endblock %}
+
+{% block content %}
+
+<h1>🛒 My Shopping Cart</h1>
+
+{% if items %}
+
+<table>
+    <tr>
+        <th>Food Name</th>
+        <th>Price</th>
+        <th>Quantity</th>
+        <th>Subtotal</th>
+        <th>Action</th>
+    </tr>
+
+    {% for item in items %}
+
+    <tr>
+        <td>{{ item.name }}</td>
+
+        <td>₹{{ item.price }}</td>
+
+        <td>
+            <form method="POST"
+                  action="/cart/update/{{ item.food_id }}">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <input type="number"
+                       name="quantity"
+                       value="{{ item.quantity }}"
+                       min="1" max="20">
+
+                <button type="submit">Update</button>
+
+            </form>
+        </td>
+
+        <td>₹{{ "%.2f"|format(item.subtotal) }}</td>
+
+        <td>
+            <form method="POST"
+                  action="/cart/remove/{{ item.food_id }}">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit">Remove</button>
+
+            </form>
+        </td>
+    </tr>
+
+    {% endfor %}
+
+</table>
+
+<h2>Total Amount: ₹{{ "%.2f"|format(total) }}</h2>
+
+<a href="/checkout">
+    <button>Proceed to Checkout</button>
+</a>
+
+{% else %}
+
+<h3>Your cart is empty!</h3>
+
+<a href="/dashboard">Continue Shopping</a>
+
+{% endif %}
+
+{% endblock %}

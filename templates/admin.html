@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<h1>⚙️ Admin Dashboard</h1>
+
+<!-- ADD RESTAURANT -->
+
+<div class="admin-section">
+
+<h2>Add Restaurant</h2>
+
+<form method="POST" action="/admin/restaurant/add">
+
+    <input type="hidden" name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <input type="text" name="name"
+           placeholder="Restaurant Name" required>
+
+    <input type="text" name="description"
+           placeholder="Restaurant Description">
+
+    <input type="text" name="image_url"
+           placeholder="Restaurant Image URL">
+
+    <button type="submit">Add Restaurant</button>
+
+</form>
+
+</div>
+
+
+<!-- RESTAURANT MANAGEMENT -->
+
+<div class="admin-section">
+
+<h2>Manage Restaurants</h2>
+
+{% for r in restaurants %}
+
+<form method="POST"
+      action="/admin/restaurant/edit/{{ r.id }}">
+
+    <input type="hidden" name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <input type="text" name="name"
+           value="{{ r.name }}" required>
+
+    <input type="text" name="description"
+           value="{{ r.description or '' }}">
+
+    <input type="text" name="image_url"
+           value="{{ r.image_url or '' }}">
+
+    <select name="is_active">
+        <option value="1"
+            {% if r.is_active %}selected{% endif %}>
+            Active
+        </option>
+
+        <option value="0"
+            {% if not r.is_active %}selected{% endif %}>
+            Inactive
+        </option>
+    </select>
+
+    <button type="submit">Update</button>
+
+</form>
+
+<form method="POST"
+      action="/admin/restaurant/delete/{{ r.id }}">
+
+    <input type="hidden" name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <button type="submit">Delete Restaurant</button>
+
+</form>
+
+<hr>
+
+{% endfor %}
+
+</div>
+
+
+<!-- ADD FOOD -->
+
+<div class="admin-section">
+
+<h2>Add Food Item</h2>
+
+<form method="POST" action="/admin/food/add">
+
+    <input type="hidden" name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <label>Select Restaurant</label>
+
+    <select name="restaurant_id" required>
+
+        <option value="">Choose Restaurant</option>
+
+        {% for r in restaurants %}
+
+        <option value="{{ r.id }}">
+            {{ r.name }}
+        </option>
+
+        {% endfor %}
+
+    </select>
+
+    <input type="text" name="name"
+           placeholder="Food Name" required>
+
+    <input type="text" name="description"
+           placeholder="Food Description">
+
+    <input type="number" name="price"
+           placeholder="Price"
+           min="0" step="0.01" required>
+
+    <input type="text" name="image_url"
+           placeholder="Food Image URL">
+
+    <button type="submit">Add Food</button>
+
+</form>
+
+</div>
+
+
+<!-- MANAGE FOOD -->
+
+<div class="admin-section">
+
+<h2>Manage Food Items</h2>
+
+{% for f in foods %}
+
+<form method="POST"
+      action="/admin/food/edit/{{ f.id }}">
+
+    <input type="hidden" name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <p>Restaurant: {{ f.restaurant_name }}</p>
+
+    <input type="text" name="name"
+           value="{{ f.name }}" required>
+
+    <input type="text" name="description"
+           value="{{ f.description or '' }}">
+
+    <input type="number" name="price"
+           value="{{ f.price }}"
+           min="0" step="0.01" required>
+
+    <input type="text" name="image_url"
+           value="{{ f.image_url or '' }}">
+
+    <select name="is_available">
+
+        <option value="1"
+            {% if f.is_available %}selected{% endif %}>
+            Available
+        </option>
+
+        <option value="0"
+            {% if not f.is_available %}selected{% endif %}>
+            Unavailable
+        </option>
+
+    </select>
+
+    <button type="submit">Update Food</button>
+
+</form>
+
+<form method="POST"
+      action="/admin/food/delete/{{ f.id }}">
+
+    <input type="hidden" name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <button type="submit">Delete Food</button>
+
+</form>
+
+<hr>
+
+{% endfor %}
+
+</div>
+
+
+<!-- CUSTOMER ORDERS -->
+
+<div class="admin-section">
+
+<h2>Customer Orders</h2>
+
+{% for order in orders %}
+
+<div class="order-card">
+
+    <h3>Order #{{ order.id }}</h3>
+
+    <p>Customer: {{ order.username }}</p>
+
+    <p>Email: {{ order.email }}</p>
+
+    <p>Amount: ₹{{ "%.2f"|format(order.total) }}</p>
+
+    <p>Address: {{ order.delivery_address }}</p>
+
+    <p>Phone: {{ order.phone }}</p>
+
+    <p>Current Status: {{ order.status }}</p>
+
+    <form method="POST"
+          action="/admin/order/status/{{ order.id }}">
+
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <select name="status">
+
+            {% for status in statuses %}
+
+            <option value="{{ status }}"
+                {% if status == order.status %}selected{% endif %}>
+                {{ status }}
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+        <button type="submit">Update Status</button>
+
+    </form>
+
+</div>
+
+{% else %}
+
+<p>No customer orders available.</p>
+
+{% endfor %}
+
+</div>
+
+{% endblock %}

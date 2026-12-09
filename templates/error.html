@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Error{% endblock %}
+
+{% block content %}
+
+<div class="form-box">
+
+    <h1>Error {{ code }}</h1>
+
+    <p>{{ message }}</p>
+
+    <a href="/dashboard">Go to Home</a>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+
+<div class="form-box">
+
+    <h1>Checkout</h1>
+
+    <h2>Total Amount: ₹{{ "%.2f"|format(total) }}</h2>
+
+    <form method="POST">
+
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <label>Delivery Address</label>
+
+        <textarea name="address"
+                  placeholder="Enter your delivery address"
+                  minlength="8"
+                  required></textarea>
+
+        <label>Phone Number</label>
+
+        <input type="tel"
+               name="phone"
+               placeholder="Enter phone number"
+               pattern="[0-9]{10,15}"
+               required>
+
+        <label>Payment Method</label>
+
+        <input type="text"
+               value="Cash on Delivery (COD)"
+               disabled>
+
+        <button type="submit">Place Order</button>
+
+    </form>
+
+</div>
+
+{% endblock %}
